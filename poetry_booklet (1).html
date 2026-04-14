@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>כוחה של שגרה — חוברת שירים</title>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page-width: min(90vw, 560px);
+    --page-height: min(80vh, 740px);
+    --bg: #1a1612;
+    --paper: #faf6ef;
+    --paper-edge: #e8e0d2;
+    --ink: #2c2418;
+    --ink-light: #6b5d4f;
+    --accent: #8b6914;
+    --accent-light: #c9a84c;
+    --shadow: rgba(20, 15, 8, 0.35);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Assistant', sans-serif;
+    overflow: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 30% 20%, rgba(139, 105, 20, 0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 70% 80%, rgba(139, 105, 20, 0.05) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .booklet-title {
+    font-weight: 300;
+    color: var(--accent-light);
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    letter-spacing: 0.15em;
+    margin-bottom: 16px;
+    opacity: 0.8;
+  }
+
+  .book-container {
+    position: relative;
+    width: var(--page-width);
+    height: var(--page-height);
+    perspective: 1800px;
+  }
+
+  .page {
+    position: absolute;
+    inset: 0;
+    background: var(--paper);
+    border-radius: 4px 16px 16px 4px;
+    box-shadow: 
+      0 2px 20px var(--shadow),
+      0 0 60px rgba(20, 15, 8, 0.15),
+      inset -3px 0 8px rgba(0,0,0,0.03);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 40px;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+    overflow-y: auto;
+  }
+
+  .page.active {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 2;
+  }
+
+  .page::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10%;
+    bottom: 10%;
+    width: 2px;
+    background: linear-gradient(to bottom, transparent, var(--paper-edge), transparent);
+  }
+
+  .page::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(255,255,255,0.3) 0%, transparent 40%, transparent 60%, rgba(0,0,0,0.02) 100%);
+    pointer-events: none;
+  }
+
+  .page-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(139, 105, 20, 0.15);
+    border-radius: 2px;
+    padding: 28px 20px;
+  }
+
+  .page-inner::before,
+  .page-inner::after {
+    content: '✦';
+    position: absolute;
+    color: var(--accent-light);
+    opacity: 0.3;
+    font-size: 10px;
+  }
+  .page-inner::before { top: 8px; right: 8px; }
+  .page-inner::after { bottom: 8px; left: 8px; }
+
+  .poem-title {
+    font-weight: 700;
+    font-size: clamp(1.3rem, 3.5vw, 1.8rem);
+    color: var(--ink);
+    margin-bottom: 6px;
+    text-align: center;
+  }
+
+  .poem-author {
+    font-weight: 400;
+    font-size: clamp(0.85rem, 2vw, 1rem);
+    color: var(--accent);
+    margin-bottom: 24px;
+    text-align: center;
+    letter-spacing: 0.05em;
+  }
+
+  .poem-divider {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--accent-light), transparent);
+    margin-bottom: 24px;
+  }
+
+  .poem-text {
+    font-size: clamp(0.9rem, 2.2vw, 1.05rem);
+    line-height: 2;
+    color: var(--ink);
+    text-align: center;
+    white-space: pre-line;
+    max-width: 100%;
+  }
+
+  .poem-text.align-right {
+    text-align: right;
+    align-self: flex-end;
+    width: 100%;
+    padding-right: 10px;
+  }
+
+  .poem-source {
+    font-size: 0.75rem;
+    color: var(--ink-light);
+    margin-top: 18px;
+    font-style: italic;
+  }
+
+  .nav-bar {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-top: 24px;
+    z-index: 10;
+  }
+
+  .nav-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid rgba(201, 168, 76, 0.3);
+    background: rgba(201, 168, 76, 0.08);
+    color: var(--accent-light);
+    font-size: 1.3rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(4px);
+  }
+
+  .nav-btn:hover:not(:disabled) {
+    background: rgba(201, 168, 76, 0.2);
+    border-color: var(--accent-light);
+    transform: scale(1.08);
+  }
+
+  .nav-btn:disabled {
+    opacity: 0.25;
+    cursor: default;
+  }
+
+  .page-indicator {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(201, 168, 76, 0.2);
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .dot.active {
+    background: var(--accent-light);
+    transform: scale(1.3);
+  }
+
+  .dot:hover:not(.active) {
+    background: rgba(201, 168, 76, 0.4);
+  }
+
+  .page-number {
+    color: var(--ink-light);
+    font-size: 0.8rem;
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0.5;
+  }
+
+  .hint {
+    color: rgba(201, 168, 76, 0.35);
+    font-size: 0.75rem;
+    margin-top: 12px;
+    letter-spacing: 0.1em;
+  }
+
+  @media (max-width: 500px) {
+    .page { padding: 32px 20px; }
+    .page-inner { padding: 18px 12px; }
+    .poem-text { font-size: 0.88rem; line-height: 1.85; }
+  }
+
+  .page::-webkit-scrollbar { width: 4px; }
+  .page::-webkit-scrollbar-thumb { background: var(--paper-edge); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="booklet-title">— כוחה של שגרה —</div>
+
+<div class="book-container" id="book">
+
+  <!-- Cover -->
+  <div class="page cover active" data-index="0">
+    <div class="page-inner" style="border:none; padding:0; overflow:hidden; position:relative; background:#fff;">
+      <svg viewBox="0 0 560 700" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;position:absolute;inset:0;">
+        <defs>
+          <pattern id="waves" x="0" y="0" width="80" height="20" patternUnits="userSpaceOnUse">
+            <path d="M0 10 Q20 0 40 10 Q60 20 80 10" fill="none" stroke="#d4e6f1" stroke-width="0.8" opacity="0.4"/>
+          </pattern>
+          <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="1" dy="2" stdDeviation="2" flood-opacity="0.1"/>
+          </filter>
+        </defs>
+        <rect width="560" height="700" fill="#ffffff"/>
+        <rect x="0" y="550" width="560" height="150" fill="url(#waves)" opacity="0.5"/>
+        <path d="M420 20 Q480 60 460 120 Q440 170 490 190" fill="none" stroke="#8e9cc0" stroke-width="1.8" stroke-dasharray="8,6" opacity="0.5"/>
+        <path d="M350 5 Q400 40 380 90" fill="none" stroke="#8e9cc0" stroke-width="1.2" stroke-dasharray="6,5" opacity="0.35"/>
+        <path d="M50 280 Q20 340 40 400 Q60 460 30 500" fill="none" stroke="#9e8e7e" stroke-width="2" stroke-dasharray="8,6" opacity="0.35"/>
+        <!-- Compass -->
+        <g transform="translate(460, 100)" filter="url(#softShadow)">
+          <circle cx="0" cy="0" r="28" fill="#faf3e0" stroke="#c9a84c" stroke-width="1.5"/>
+          <circle cx="0" cy="0" r="23" fill="none" stroke="#c9a84c" stroke-width="0.5"/>
+          <polygon points="0,-18 3,-4 0,-7 -3,-4" fill="#c0392b"/>
+          <polygon points="0,18 3,4 0,7 -3,4" fill="#2c3e50"/>
+          <polygon points="-18,0 -4,-3 -7,0 -4,3" fill="#7f8c8d"/>
+          <polygon points="18,0 4,-3 7,0 4,3" fill="#7f8c8d"/>
+          <circle cx="0" cy="0" r="3" fill="#c9a84c"/>
+          <text x="0" y="-20" text-anchor="middle" font-size="6" fill="#c0392b" font-weight="bold" font-family="serif">N</text>
+          <text x="0" y="26" text-anchor="middle" font-size="5" fill="#555" font-family="serif">S</text>
+          <circle cx="0" cy="-32" r="5" fill="none" stroke="#c9a84c" stroke-width="1.2"/>
+        </g>
+        <!-- Sailboat -->
+        <g transform="translate(75, 530)" filter="url(#softShadow)">
+          <path d="M-35,15 Q-30,30 0,32 Q30,30 35,15 Z" fill="#8B5E3C" opacity="0.85"/>
+          <path d="M-30,18 Q-25,28 0,30 Q25,28 30,18 Z" fill="#a0724a"/>
+          <line x1="0" y1="15" x2="0" y2="-55" stroke="#6b4f36" stroke-width="2"/>
+          <path d="M2,-50 L2,10 L35,-5 Z" fill="#ffffff" stroke="#ccc" stroke-width="0.5"/>
+          <clipPath id="sailClip"><path d="M2,-50 L2,10 L35,-5 Z"/></clipPath>
+          <g clip-path="url(#sailClip)">
+            <rect x="0" y="-50" width="40" height="8" fill="#3b6fa0" opacity="0.6"/>
+            <rect x="0" y="-34" width="40" height="8" fill="#3b6fa0" opacity="0.6"/>
+            <rect x="0" y="-18" width="40" height="8" fill="#3b6fa0" opacity="0.6"/>
+            <rect x="0" y="-2" width="40" height="8" fill="#3b6fa0" opacity="0.6"/>
+          </g>
+          <path d="M-2,-45 L-2,5 L-25,0 Z" fill="#f0f4f8" stroke="#ccc" stroke-width="0.5"/>
+          <path d="M0,-55 L-12,-50 L0,-45" fill="#c0392b" opacity="0.7"/>
+        </g>
+        <!-- Fan / מניפה -->
+        <g transform="translate(280, 580)" opacity="0.6">
+          <path d="M0,0 L-30,-40 A45,45 0 0,1 -10,-48 Z" fill="#5a9ea8" opacity="0.5"/>
+          <path d="M0,0 L-10,-48 A45,45 0 0,1 10,-48 Z" fill="#5a9ea8" opacity="0.6"/>
+          <path d="M0,0 L10,-48 A45,45 0 0,1 30,-40 Z" fill="#5a9ea8" opacity="0.5"/>
+          <path d="M0,0 L-48,-25 A45,45 0 0,1 -30,-40 Z" fill="#5a9ea8" opacity="0.35"/>
+          <path d="M0,0 L30,-40 A45,45 0 0,1 48,-25 Z" fill="#5a9ea8" opacity="0.35"/>
+          <line x1="0" y1="0" x2="-40" y2="-32" stroke="#3d7a82" stroke-width="0.6"/>
+          <line x1="0" y1="0" x2="-22" y2="-45" stroke="#3d7a82" stroke-width="0.6"/>
+          <line x1="0" y1="0" x2="0" y2="-48" stroke="#3d7a82" stroke-width="0.6"/>
+          <line x1="0" y1="0" x2="22" y2="-45" stroke="#3d7a82" stroke-width="0.6"/>
+          <line x1="0" y1="0" x2="40" y2="-32" stroke="#3d7a82" stroke-width="0.6"/>
+          <circle cx="0" cy="0" r="4" fill="#c9a84c" stroke="#a08060" stroke-width="0.8"/>
+        </g>
+        <!-- Shell -->
+        <g transform="translate(380, 600)">
+          <path d="M0,-12 Q-15,-6 -12,5 Q-8,12 0,10 Q8,12 12,5 Q15,-6 0,-12Z" fill="#f5ebe0" stroke="#d4c5b0" stroke-width="0.7"/>
+          <line x1="0" y1="-10" x2="-8" y2="6" stroke="#d4c5b0" stroke-width="0.5"/>
+          <line x1="0" y1="-10" x2="0" y2="9" stroke="#d4c5b0" stroke-width="0.5"/>
+          <line x1="0" y1="-10" x2="8" y2="6" stroke="#d4c5b0" stroke-width="0.5"/>
+        </g>
+        <!-- Title -->
+        <text x="280" y="270" text-anchor="middle" font-family="'Assistant', sans-serif" font-weight="800" font-size="62" fill="#c0392b" letter-spacing="2">כוחה של שגרה</text>
+        <text x="280" y="340" text-anchor="middle" font-family="'Assistant', sans-serif" font-weight="400" font-size="32" fill="#2c5f8a" letter-spacing="1">על הרגלים, סדר ומשמעות</text>
+        <!-- Logo -->
+        <text x="280" y="645" text-anchor="middle" font-family="'Assistant', sans-serif" font-weight="700" font-size="18" fill="#5a9ea8" letter-spacing="1">חן דהאן סטייל</text>
+        <text x="280" y="670" text-anchor="middle" font-family="'Assistant', sans-serif" font-weight="400" font-size="13" fill="#888" letter-spacing="0.5">מניפה את החינוך קדימה</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 1: דברים שאפשר לעשות כל יום (moved from 8 to 1) -->
+  <div class="page" data-index="1">
+    <div class="page-inner">
+      <div class="poem-title">דְּבָרִים שֶׁאֶפְשָׁר לַעֲשׂוֹת כָּל יוֹם</div>
+      <div class="poem-author"></div>
+      <div class="poem-divider"></div>
+      <div class="poem-text">לצאת מאזור הנוחות או להישאר במקום.
+להאשים את האחר או לקחת אחריות מלאה.
+להתלונן ולהתמקד ברע או להכיר תודה.
+להאמין בעצמנו או להטיל ספקות.
+להרים ידיים או להמשיך לנסות.
+לשחזר מציאות לא רצויה או ללמוד ולתקן.
+למנות סיבות למה זה לא יצליח,
+או למנות סיבות למה כן.</div>
+      <span class="page-number">1</span>
+    </div>
+  </div>
+
+  <!-- 2: במיוחד אז (moved from 15 to 2, reduced spacing) -->
+  <div class="page" data-index="2">
+    <div class="page-inner">
+      <div class="poem-title">במיוחד אז</div>
+      <div class="poem-author">שניקה שקר</div>
+      <div class="poem-divider"></div>
+      <div class="poem-text" style="line-height:1.7;">עשה שליבי יהיה פתוח,
+שאוהב עד קצה היותי ועוד,
+גם כאשר הוא מאיים להינעל
+וגם כשרחקתי ממני עד למאוד,
+גם אז.
+עשה שעיני יראו את יופיים של הדברים,
+שאמצא את הטוב שמונח לפניי
+גם כשקוצים רבים בדרכי
+וגם כשחשכה עוטפת את כולי,
+גם אז.
+ועשה שתמיד אהיה מאמינה,
+גם בימים שהאמונה נשמטת מידיי
+וגם כאשר הייאוש מחבק אותי חזק,
+גם אז.
+במיוחד אז.</div>
+      <span class="page-number">2</span>
+    </div>
+  </div>
+
+  <!-- 3: תעשי לך הרגל (aligned right) -->
+  <div class="page" data-index="3">
+    <div class="page-inner">
+      <div class="poem-title">תעשי לך הרגל</div>
+      <div class="poem-author">שניקה שקר</div>
+      <div class="poem-divider"></div>
+      <div class="poem-text align-right">תעשי לך הרגל.
+כל בוקר כשאת קמה,
+תבדקי שהשמש זורחת אצלך.
+שאת קמה לא רק עם הרגליים,
+אלא שגם הלב התעורר.
+ולפני שאת ממהרת לצאת ליומך,
+תוודאי שלקחת איתך
+את החלומות שלך.</div>
+      <span class="page-number">3</span>
+    </div>
+  </div>
+
+  <!-- 4: קטע מאוחר (fixed title) -->
+  <div class="page" data-index="4">
+    <div class="page-inner">
+      <div class="poem-title">קטע מאוחר</div>
+      <div class="poem-author">ריימונד קארבר · תרגום: עוזי וייל</div>
+      <div class="poem-divider"></div>
+      <div class="poem-text">וְהַאִם קִבַּלְתָּ מָה
+שֶׁרָצִיתָ מֵהַחַיִּים הָאֵלֶּה, לִמְרוֹת הַכֹּל?
+כֵּן.
+וּמָה רָצִיתָ?
+לוֹמֵר עַל עַצְמִי נֶאֱהָב. לְהַרְגִּישׁ שֶׁאֲנִי
+נֶאֱהָב עַל פְּנֵי הָאֲדָמָה הַזֹּאת.</div>
+      <div class="poem-source">("ריימונד קארבר, שירים", הוצאת מודן, 1997)</div>
+      <span class="page-number">4</span>
+    </div>
+  </div>
+
+  <!-- 5: לובשת שגרה (nikud kept as-is from original) -->
+  <div class="page" data-index="5">
+    <div class="page-inner">
+      <div class="poem-title">לוֹבֶשֶׁת שְׁגֵרָה</div>
+      <div class="poem-author"></div>
+      <div class="poem-divider"></div>
+      <div class="poem-text">מְנַסָּה לִלְבּוֹשׁ שְׁגֵרָה,
+הִיא רְחָבָה לִי בַּפְּתָנִים
+וְלוֹחֶצֶת בַּצַּוָּאר.
+אִי אֶפְשָׁר לְהַשְׁקִיטָהּ,
+הֲרֵי הָיְתָה מְקֻפֶּלֶת זְמַן רַב
+בָּאָרוֹן בֵּין דְּבָרִים אֲחֵרִים.
+וּבֵינְתַיִם, אֲנִי כְּבָר
+אַחֶרֶת.</div>
+      <span class="page-number">5</span>
+    </div>
+  </div>
+
+  <!-- 6: כוח על (aligned right) -->
+  <div class="page" data-index="6">
+    <div class="page-inner">
+      <div class="poem-title">כוח על</div>
+      <div class="poem-author">מיקה בן שאול</div>
+      <div class="poem-divider"></div>
+      <div class="poem-text align-right">אִלּוּ יָכֹלְתִּי לְבַקֵּשׁ לִי כֹּחַ-עַל
+לֹא הָיִיתִי מְבַקֶּשֶׁת זוּג כְּנָפַיִם,
+סְנַפִּירִים,
+אוֹ לֶיְזֶר מֵהָעֵינַיִם;
+הָיִיתִי מְבַקֶּשֶׁת רַק אֶת הַיְּכֹלֶת לְהָצִיץ טִפָּה קָדִימָה
+לְהָצִיץ קָדִימָה יוֹם
+לְוַדֵּא שֶׁגַּם מָחָר יְהְיֶה בְּסֵדֶר
+לַחֲזוֹר לְהוֹוֶה
+וְלִנְשֹׁם.</div>
+      <span class="page-number">6</span>
+    </div>
+  </div>
+
+  <!-- 7: בארץ לעולם כן (no title, fixed עו→עז, גנית→גיגית) -->
+  <div class="page" data-index="7">
+    <div class="page-inner">
+      <div class="poem-title" style="display:none;"></div>
+      <div class="poem-author"></div>
+      <div class="poem-divider"></div>
+      <div class="poem-text" style="font-size:clamp(0.78rem,1.9vw,0.92rem);line-height:1.85;">בְּאֶרֶץ לְעוֹלָם כֵּן אֵין גְּבוּלוֹת בֵּין טוֹב לְרַע,
+בֵּין הָאֶסְתֵטִי לַלֹּא, בֵּין הַדַּעַת לַלֵּב.
+בְּאֶרֶץ לְעוֹלָם כֵּן אַתְּ פּוֹתַחַת חַלּוֹן וּמַרְגִּישָׁה בְּתוֹךְ הַגּוּף;
+כָּל הַשָּׁמַיִם, כָּל הַשֶּׁמֶשׁ, כָּל הַיָּם, כָּל הַצּוֹמַחַת,
+כָּל הָאָדָם הַחַי בְּתוֹכָהּ.
+בְּאֶרֶץ לְעוֹלָם כֵּן אַתְּ פּוֹקַחַת עֵינַיִם
+וְאֵין בָּהּ אָשְׁמָה.
+אַתְּ יוֹדַעַת שֶׁהָעוֹלָם פְּרַאי, וּמֻתָּר לַעֲשׂוֹת בּוֹ מָה שֶׁרוֹצִים.
+בְּאֶרֶץ לְעוֹלָם כֵּן כָּל הַדְּבָרִים הַקּוֹדְמִים נוֹלְדִים מֵחָדָשׁ;
+כּוֹס הַקָּפֶה, הַכֶּלֶב שֶׁלָּהּ, הַמַּצָּעִים הַלְּבָנִים
+הַכֹּל נַעֲשֶׂה לָךְ עַז וּמוּחָשִׁי
+מִתְפַּקֵּעַ מִשֶּׁפַע. נָגוּר אֵל תּוֹכֵךְ כְּמוֹ תַּאֲנִים בְּשֵׁלוֹת
+בְּגִיגִית שֶׁל עֵרֶק.
+הַנְּשִׁימָה מַרְגִּישָׁה שֶׁמֻּתָּר לָהּ לְהִנָּשֵׁם
+וְאַתְּ מַרְגִּישָׁה שֶׁמֻּתָּר לָךְ לִחְיוֹת.</div>
+      <span class="page-number">7</span>
+    </div>
+  </div>
+
+  <!-- 8: אני בסדר (reduced line spacing) -->
+  <div class="page" data-index="8">
+    <div class="page-inner">
+      <div class="poem-title">אֲנִי בְּסֵדֶר</div>
+      <div class="poem-author">הדר טל</div>
+      <div class="poem-divider"></div>
+      <div class="poem-text" style="line-height:1.65;">אֲנִי בְּסֵדֶר
+אֲנִי לֹא מְפַחֶדֶת
+וּבֶטַח שֶׁלֹּא חֲרֵדָה.
+
+אֲנִי בְּסֵדֶר
+אֲנִי לֹא נִסְעֶרֶת
+וּבֶטַח שֶׁלֹּא בּוֹדֵדָה.
+
+אֲנִי בְּסֵדֶר.
+מַמָּשׁ בְּסֵדֶר.
+מַצְלִיחָה מַצְיָן לְהִתְנַתֵּק.
+
+אֲנִי בְּסֵדֶר.
+מַמָּשׁ בְּסֵדֶר.
+רַק תְּנוּ לִי רֶגַע לְהִתְפָּרֵק.</div>
+      <span class="page-number">8</span>
+    </div>
+  </div>
+
+  <!-- 9: אני רוצה תמיד עיניים (aligned right) -->
+  <div class="page" data-index="9">
+    <div class="page-inner">
+      <div class="poem-title">אני רוצה תמיד עיניים</div>
+      <div class="poem-author">נתן זך</div>
+      <div class="poem-divider"></div>
+      <div class="poem-text align-right" style="font-size:clamp(0.78rem,1.9vw,0.92rem);line-height:1.75;">אֲנִי רוֹצֶה תָּמִיד עֵינַיִם כְּדֵי לִרְאוֹת
+אֶת יְפִי הָעוֹלָם וּלְהַלֵּל אֶת הַיְּפִי
+הַמֻּפְלָא הַזֶּה שֶׁאֵין בּוֹ רִפּוּי וּלְהַלֵּל
+אֶת מִי שֶׁעָשָׂה אוֹתוֹ יָפֶה לְהַלֵּל
+וּמָלֵא. כָּל כָּךְ מָלֵא. יֹפִי.
+
+וְאֵינֶנִּי רוֹצֶה לְעוֹלָם לִהְיוֹת עִוֵּר לַיֹּפִי
+הָעוֹלָם כָּל עוֹד אֲנִי חַי. אֲנִי אוֹתָר
+עַל דְּבָרִים אֲחֵרִים אֲבָל לֹא אוֹמֵר דַּי
+לִרְאוֹת אֶת הַיְּפִי הַזֶּה שֶׁבּוֹ אֲנִי חַי
+וְשֶׁבּוֹ יָדַי מְהַלְּכוֹת כְּמוֹ אֲנִיּוֹת וְחוֹשְׁבוֹת
+וְטוֹשְׁשׁוֹת אֶת חַיַּי בְּאֹמֶץ, וְלֹא פָּחוֹת
+מִכֵּן, בִּסְבַלְנוּת, סַבְלָנוּת בְּלִי דַּי.
+
+וְלֹא אֶחְדַּל מֵהַלֵּל. כֵּן, לְהַלֵּל לֹא אֶחְדַּל
+וּכְשֶׁאֶפֹּל עוֹד אָקוּם — וְלוּ רַק לְרֶגַע — שֶׁלֹּא יֹאמְרוּ
+הוּא נָפַל. אֶלָּא הוּא קָם עוֹד לְרֶגַע לְהַלֵּל
+בְּעֵינַיִם אַחֲרוֹנוֹת
+אֶת שֶׁלְּהַלֵּל לֹא יֶחְדָּל.</div>
+      <span class="page-number">9</span>
+    </div>
+  </div>
+
+  <!-- 10: האמת היא שהלב (fixed להתחיל→להחלים, full last line) -->
+  <div class="page" data-index="10">
+    <div class="page-inner">
+      <div class="poem-title">הָאֱמֶת הִיא שֶׁהַלֵּב</div>
+      <div class="poem-author">עירית קליין</div>
+      <div class="poem-divider"></div>
+      <div class="poem-text">הָאֱמֶת הִיא שֶׁהַלֵּב הַזֶּה שֶׁלָּךְ
+מַסְפִּיק רָחָב
+בִּכְדֵי לָאחוֹז
+גַּם אֶת כְּאֵבֵי הַקִּיּוּם הָאֱנוֹשִׁי
+וְגַם אֶת הָאֶקְסְטָזָה שֶׁל
+הָאוֹשֶׁר הָעִילָאִי
+וְהוּא יוֹדֵעַ גַּם אֵיךְ לְהִתְאַבֵּל
+וְאֵיךְ לְקוּוֹת בּוֹ זְמַנִּית,
+אֵיךְ לְגַמְרֵי לְהִשָּׁבֵר וְגַם אֵיךְ
+בְּאוֹתָהּ הַנְּשִׁימָה
+לְהַחְלִים
+וְהוּא עוֹשֶׂה אֶת זֶה לְמַעַנְךָ
+מֵאָז וּמִתָּמִיד
+וּלְשֵׁם כָּךְ בְּדִיּוּק הוּא נוֹעָד.</div>
+      <span class="page-number">10</span>
+    </div>
+  </div>
+
+  <!-- 11: יהודה עמיחי (fixed: נודד→הנדוד, להם→להט, ולכל→ולבני, על כולם→מעל הכל, שנות→בעונות) -->
+  <div class="page" data-index="11">
+    <div class="page-inner">
+      <div class="poem-title">אני רוצה לשיר שיר</div>
+      <div class="poem-author">יהודה עמיחי</div>
+      <div class="poem-divider"></div>
+      <div class="poem-text align-right" style="font-size:clamp(0.78rem,1.9vw,0.92rem);line-height:1.75;">אֲנִי רוֹצֶה לְשִׁיר שִׁיר הַלֵּל לְכָל מַה שֶּׁנִּשְׁאָר
+פֹּה אַתָּה וְלֹא עוֹזֵב וְלֹא הַנָּדוֹד כְּצִפּוֹרֵי הַבָּדָד
+וְלֹא בּוֹרֵחַ צָפוֹנָה וְלֹא דְרוֹמָה וְלֹא שָׁר:
+"לִבִּי בַּמִּזְרָח וַאֲנֹכִי בִּקְצֵה מַעֲרָב".
+
+אֲנִי רוֹצֶה לְשִׁיר שִׁיר לָעֲצִים
+שֶׁאֵינָם מַשְׁלִיכִים אֶת עָלֵיהֶם
+סוֹבְלִים לָהֶט קַיִץ וְחֹרֶף
+וּלְבְנֵי אָדָם שֶׁאֵינָם מַשְׁלִיכִים אֶת זִכְרוֹנוֹתֵיהֶם
+וְסוֹבְלִים יוֹתֵר מִבְּנֵי אָדָם שֶׁמַּשְׁלִיכִים הַכֹּל
+אֲבָל מֵעַל הַכֹּל
+אֲנִי רוֹצֶה לְשִׁיר שִׁיר הַלֵּל
+לָאוֹהֲבִים שֶׁנִּשְׁאָרִים יַחַד לִשְׂמֹחַה וּלְצַעֵר וּלְשַׂמְחָה.
+לַעֲשׂוֹת בֵּית, לַעֲשׂוֹת יְלָדִים, עַכְשָׁיו וּבְעוֹנוֹת הָאַחֲרוֹת.</div>
+      <div class="poem-source">בספר "פתוח סגור פתוח"</div>
+      <span class="page-number">11</span>
+    </div>
+  </div>
+
+  <!-- 12: נשימות (fixed הדווה→ההווה) -->
+  <div class="page" data-index="12">
+    <div class="page-inner">
+      <div class="poem-title">נְשִׁימוֹת</div>
+      <div class="poem-author">אותיות פורחות / אוריאל בלקס</div>
+      <div class="poem-divider"></div>
+      <div class="poem-text">תַּאֲרִיכוּ בְּכָל שְׁאִיפָה
+תַּעֲרִיכוּ כָל נְשִׁיפָה
+אִלּוּ הֵן נְשִׁימוֹת הַהוֹוֶה
+הַזְּמַן הַיָּחִיד שֶׁלָּכֶם
+לְהַשְׁפִּיעַ טוֹב עַל הֲוַיַת הַחַיִּים</div>
+      <span class="page-number">12</span>
+    </div>
+  </div>
+
+</div>
+
+<div class="nav-bar">
+  <button class="nav-btn" id="btnForward" title="הבא" onclick="goNext()">←</button>
+  <div class="page-indicator" id="dots"></div>
+  <button class="nav-btn" id="btnBack" title="הקודם" onclick="goPrev()">→</button>
+</div>
+
+<div class="hint">← → ניווט באמצעות מקשי החצים</div>
+
+<script>
+  let current = 0;
+  let animating = false;
+  const pages = document.querySelectorAll('.page');
+  const total = pages.length;
+  const dotsContainer = document.getElementById('dots');
+  const btnForward = document.getElementById('btnForward');
+  const btnBack = document.getElementById('btnBack');
+
+  for (let i = 0; i < total; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === 0 ? ' active' : '');
+    dot.addEventListener('click', () => goTo(i));
+    dotsContainer.appendChild(dot);
+  }
+
+  function goNext() { goTo(current + 1); }
+  function goPrev() { goTo(current - 1); }
+
+  function goTo(index) {
+    if (animating || index === current || index < 0 || index >= total) return;
+    animating = true;
+    const oldPage = pages[current];
+    const newPage = pages[index];
+    oldPage.classList.remove('active');
+    oldPage.style.opacity = '0';
+    oldPage.style.pointerEvents = 'none';
+    newPage.style.opacity = '0';
+    newPage.style.pointerEvents = 'auto';
+    newPage.classList.add('active');
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        newPage.style.opacity = '1';
+        current = index;
+        updateUI();
+        setTimeout(() => { animating = false; }, 400);
+      });
+    });
+  }
+
+  function updateUI() {
+    btnBack.disabled = current <= 0;
+    btnForward.disabled = current >= total - 1;
+    document.querySelectorAll('.dot').forEach((d, i) => {
+      d.classList.toggle('active', i === current);
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') goNext();
+    if (e.key === 'ArrowRight') goPrev();
+  });
+
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (diff > 50) goNext();
+    else if (diff < -50) goPrev();
+  });
+
+  updateUI();
+</script>
+</body>
+</html>
